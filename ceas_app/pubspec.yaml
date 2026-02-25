@@ -1,0 +1,60 @@
+name: ceas_app
+description: Aplicación móvil segura desarrollada con Flutter bajo enfoque Secure by Design
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.10.4
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # Gestión de estado
+  provider: ^6.1.1
+  get_it: ^7.6.4
+
+  # HTTP y autenticación
+  dio: ^5.4.0
+  http: ^1.1.0
+
+  # Almacenamiento seguro
+  flutter_secure_storage: ^9.0.0
+  shared_preferences: ^2.2.2
+
+  # Navegación
+  go_router: ^13.0.0
+
+  # UI
+  cupertino_icons: ^1.0.8
+  flutter_svg: ^2.0.9
+  cached_network_image: ^3.3.0
+  intl: ^0.19.0
+
+  # Validación
+  email_validator: ^2.1.17
+
+  # Utilidades
+  uuid: ^4.2.1
+  crypto: ^3.0.3
+
+  # Logging
+  logger: ^2.0.2+1
+
+  # Variables de entorno
+  flutter_dotenv: ^5.1.0
+
+  # Detección de root/jailbreak (opcional, para Fase 6)
+  # root_jailbreak: ^1.0.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+
+  assets:
+    - .env
+    - assets/images/
