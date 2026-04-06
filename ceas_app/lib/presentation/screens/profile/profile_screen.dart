@@ -211,6 +211,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   _buildRolesCard(profile),
                   const SizedBox(height: 16),
                   _buildAccessCard(profile),
+                  const SizedBox(height: 16),
+                  _buildSecurityCard(),
                   const SizedBox(height: 32),
                 ],
               ),
@@ -673,6 +675,236 @@ class _ProfileScreenState extends State<ProfileScreen> {
             );
           }),
         ],
+      ),
+    );
+  }
+
+  Widget _buildSecurityCard() {
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.04),
+            blurRadius: 10,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
+      padding: const EdgeInsets.all(20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 36,
+                height: 36,
+                decoration: BoxDecoration(
+                  color: CeasColors.error.withOpacity(0.1),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: const Icon(Icons.lock_outline_rounded,
+                    color: CeasColors.error, size: 20),
+              ),
+              const SizedBox(width: 12),
+              const Text(
+                'Seguridad',
+                style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          const Divider(height: 1),
+          const SizedBox(height: 12),
+          // Criterios de seguridad
+          _securityItem(Icons.verified_user_outlined, 'Autenticación JWT',
+              'Tokens seguros con expiración automática'),
+          _securityItem(Icons.admin_panel_settings_outlined,
+              'Control de acceso por roles (RBAC)',
+              'Permisos diferenciados según el rol asignado'),
+          _securityItem(Icons.password_rounded, 'Gestión segura de contraseñas',
+              'Cifrado bcrypt · Mínimo 8 caracteres, mayúscula, número y símbolo'),
+          const SizedBox(height: 16),
+          SizedBox(
+            width: double.infinity,
+            child: OutlinedButton.icon(
+              onPressed: () => _showChangePasswordDialog(),
+              icon: const Icon(Icons.lock_reset_rounded),
+              label: const Text('Cambiar contraseña'),
+              style: OutlinedButton.styleFrom(
+                foregroundColor: CeasColors.error,
+                side: BorderSide(color: CeasColors.error.withOpacity(0.5)),
+                padding: const EdgeInsets.symmetric(vertical: 14),
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12)),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _securityItem(IconData icon, String title, String subtitle) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: 32,
+            height: 32,
+            decoration: BoxDecoration(
+              color: CeasColors.primaryGreen.withOpacity(0.08),
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: Icon(icon, size: 16, color: CeasColors.primaryGreen),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(children: [
+                  const Icon(Icons.check_circle_rounded,
+                      size: 14, color: CeasColors.success),
+                  const SizedBox(width: 4),
+                  Text(title,
+                      style: const TextStyle(
+                          fontSize: 14, fontWeight: FontWeight.w600)),
+                ]),
+                const SizedBox(height: 2),
+                Text(subtitle,
+                    style: const TextStyle(
+                        fontSize: 12, color: CeasColors.subtleText)),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _showChangePasswordDialog() async {
+    final currentCtrl = TextEditingController();
+    final newCtrl = TextEditingController();
+    final confirmCtrl = TextEditingController();
+    final formKey = GlobalKey<FormState>();
+    bool showCurrent = false;
+    bool showNew = false;
+
+    await showDialog(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setS) => AlertDialog(
+          title: const Row(children: [
+            Icon(Icons.lock_reset_rounded, color: CeasColors.primaryGreen),
+            SizedBox(width: 8),
+            Text('Cambiar Contraseña'),
+          ]),
+          content: SizedBox(
+            width: double.maxFinite,
+            child: Form(
+              key: formKey,
+              child: Column(mainAxisSize: MainAxisSize.min, children: [
+                TextFormField(
+                  controller: currentCtrl,
+                  obscureText: !showCurrent,
+                  decoration: InputDecoration(
+                    labelText: 'Contraseña actual',
+                    prefixIcon: const Icon(Icons.lock_outline),
+                    suffixIcon: IconButton(
+                      icon: Icon(showCurrent
+                          ? Icons.visibility_off_outlined
+                          : Icons.visibility_outlined),
+                      onPressed: () => setS(() => showCurrent = !showCurrent),
+                    ),
+                  ),
+                  validator: (v) =>
+                      (v == null || v.isEmpty) ? 'Requerido' : null,
+                ),
+                const SizedBox(height: 12),
+                TextFormField(
+                  controller: newCtrl,
+                  obscureText: !showNew,
+                  decoration: InputDecoration(
+                    labelText: 'Nueva contraseña',
+                    prefixIcon: const Icon(Icons.lock_outline),
+                    suffixIcon: IconButton(
+                      icon: Icon(showNew
+                          ? Icons.visibility_off_outlined
+                          : Icons.visibility_outlined),
+                      onPressed: () => setS(() => showNew = !showNew),
+                    ),
+                    helperText: 'Mín. 8 chars, mayúscula, número y símbolo',
+                    helperMaxLines: 2,
+                  ),
+                  validator: (v) {
+                    if (v == null || v.isEmpty) return 'Requerido';
+                    if (v.length < 8) return 'Mínimo 8 caracteres';
+                    if (!v.contains(RegExp(r'[A-Z]')))
+                      return 'Debe tener al menos una mayúscula';
+                    if (!v.contains(RegExp(r'[0-9]')))
+                      return 'Debe tener al menos un número';
+                    if (!v.contains(RegExp(r'[^A-Za-z0-9]')))
+                      return 'Debe tener al menos un símbolo';
+                    return null;
+                  },
+                ),
+                const SizedBox(height: 12),
+                TextFormField(
+                  controller: confirmCtrl,
+                  obscureText: true,
+                  decoration: const InputDecoration(
+                    labelText: 'Confirmar nueva contraseña',
+                    prefixIcon: Icon(Icons.lock_outline),
+                  ),
+                  validator: (v) {
+                    if (v == null || v.isEmpty) return 'Requerido';
+                    if (v != newCtrl.text) return 'Las contraseñas no coinciden';
+                    return null;
+                  },
+                ),
+              ]),
+            ),
+          ),
+          actions: [
+            TextButton(
+                onPressed: () => Navigator.of(ctx).pop(),
+                child: const Text('Cancelar')),
+            ElevatedButton(
+              onPressed: () async {
+                if (!formKey.currentState!.validate()) return;
+                Navigator.of(ctx).pop();
+                try {
+                  await _userService.changePassword(
+                    currentPassword: currentCtrl.text,
+                    newPassword: newCtrl.text,
+                  );
+                  if (mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+                      content: Text('Contraseña actualizada correctamente'),
+                      backgroundColor: CeasColors.success,
+                    ));
+                  }
+                } catch (e) {
+                  if (mounted) {
+                    final msg = e.toString().contains('incorrecta')
+                        ? 'Contraseña actual incorrecta'
+                        : 'Error al cambiar la contraseña';
+                    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                      content: Text(msg),
+                      backgroundColor: CeasColors.error,
+                    ));
+                  }
+                }
+              },
+              child: const Text('Guardar'),
+            ),
+          ],
+        ),
       ),
     );
   }

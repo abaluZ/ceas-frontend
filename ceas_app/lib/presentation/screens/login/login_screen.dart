@@ -2,11 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
-import '../../../core/constants/app_roles.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/validators.dart';
 import '../../providers/auth_provider.dart';
-import '../../widgets/role_selector.dart';
 
 /// Pantalla de login - CEAS
 ///
@@ -28,7 +26,6 @@ class _LoginScreenState extends State<LoginScreen>
   final _passwordController = TextEditingController();
   bool _obscurePassword = true;
   bool _rememberSession = false;
-  AppRole? _selectedRole;
 
   late AnimationController _animController;
   late Animation<double> _fadeAnim;
@@ -202,14 +199,7 @@ class _LoginScreenState extends State<LoginScreen>
                             ),
                             const SizedBox(height: 28),
 
-                            // Selector de rol (demo)
-                            RoleSelector(
-                              selectedRole: _selectedRole,
-                              onRoleSelected: (role) {
-                                setState(() => _selectedRole = role);
-                              },
-                            ),
-                            const SizedBox(height: 20),
+
 
                             // Email
                             TextFormField(
@@ -345,6 +335,31 @@ class _LoginScreenState extends State<LoginScreen>
                                   ),
                                 ),
                               ),
+
+                            const SizedBox(height: 16),
+
+                            // Botón acceso rápido demo
+                            OutlinedButton.icon(
+                              onPressed: authProvider.isLoading
+                                  ? null
+                                  : () => _showDemoUsersSheet(context),
+                              icon: const Icon(
+                                Icons.people_outline,
+                                size: 18,
+                              ),
+                              label: const Text('Acceso rápido (Demo)'),
+                              style: OutlinedButton.styleFrom(
+                                foregroundColor: CeasColors.gold,
+                                side: BorderSide(
+                                  color: CeasColors.gold.withOpacity(0.5),
+                                ),
+                                padding: const EdgeInsets.symmetric(
+                                    vertical: 12),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(14),
+                                ),
+                              ),
+                            ),
                           ],
                         ),
                       ),
@@ -427,4 +442,187 @@ class _LoginScreenState extends State<LoginScreen>
       ),
     );
   }
+
+  /// Muestra el bottom sheet con usuarios demo para acceso rápido
+  void _showDemoUsersSheet(BuildContext context) {
+    const demoUsers = [
+      _DemoUser(
+        name: 'Super Administrador',
+        role: 'Super Administrador',
+        email: 'admin@demo.local',
+        password: 'Test123!',
+        icon: Icons.admin_panel_settings,
+      ),
+      _DemoUser(
+        name: 'Juan Pérez',
+        role: 'Admin. Financiero',
+        email: 'financiero@demo.local',
+        password: 'Test123!',
+        icon: Icons.account_balance_outlined,
+      ),
+      _DemoUser(
+        name: 'María González',
+        role: 'Admin. Deportivo',
+        email: 'deportivo@demo.local',
+        password: 'Test123!',
+        icon: Icons.sports_outlined,
+      ),
+      _DemoUser(
+        name: 'Carlos Rodríguez',
+        role: 'Admin. Hotel y Salones',
+        email: 'hotel@demo.local',
+        password: 'Test123!',
+        icon: Icons.hotel_outlined,
+      ),
+      _DemoUser(
+        name: 'Ana Martínez',
+        role: 'Admin. Comedores',
+        email: 'comedor@demo.local',
+        password: 'Test123!',
+        icon: Icons.restaurant_outlined,
+      ),
+      _DemoUser(
+        name: 'Pedro López',
+        role: 'Usuario General',
+        email: 'usuario1@demo.local',
+        password: 'Test123!',
+        icon: Icons.person_outline,
+      ),
+    ];
+
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (ctx) => DraggableScrollableSheet(
+        initialChildSize: 0.6,
+        minChildSize: 0.4,
+        maxChildSize: 0.85,
+        builder: (ctx, scrollController) => Container(
+          decoration: const BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+          ),
+          child: Column(
+            children: [
+              // Indicador de drag
+              Container(
+                margin: const EdgeInsets.only(top: 12, bottom: 8),
+                width: 40,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: Colors.grey[300],
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
+              const Text(
+                'Acceso rápido',
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w700,
+                  color: CeasColors.darkText,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                'Selecciona un usuario para ingresar',
+                style: TextStyle(fontSize: 13, color: CeasColors.subtleText),
+              ),
+              const SizedBox(height: 12),
+              Expanded(
+                child: ListView(
+                  controller: scrollController,
+                  padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
+                  children: demoUsers.map((user) => Padding(
+                    padding: const EdgeInsets.only(bottom: 10),
+                    child: ListTile(
+                      leading: CircleAvatar(
+                        backgroundColor:
+                            CeasColors.primaryGreen.withOpacity(0.1),
+                        child: Icon(user.icon,
+                            color: CeasColors.primaryGreen, size: 22),
+                      ),
+                      title: Text(
+                        user.name,
+                        style: const TextStyle(
+                          fontWeight: FontWeight.w600,
+                          fontSize: 14,
+                        ),
+                      ),
+                      subtitle: Text(
+                        user.role,
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: CeasColors.subtleText,
+                        ),
+                      ),
+                      trailing: const Icon(
+                        Icons.arrow_forward_ios,
+                        size: 14,
+                        color: CeasColors.primaryGreen,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14),
+                        side: BorderSide(
+                          color: CeasColors.primaryGreen.withOpacity(0.15),
+                        ),
+                      ),
+                      onTap: () {
+                        Navigator.pop(ctx);
+                        _loginAsDemoUser(user);
+                      },
+                    ),
+                  )).toList(),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// Auto-llena credenciales y hace login como usuario demo
+  Future<void> _loginAsDemoUser(_DemoUser user) async {
+    _emailController.text = user.email;
+    _passwordController.text = user.password;
+    setState(() => _rememberSession = false);
+
+    final authProvider = Provider.of<AuthProvider>(context, listen: false);
+    final success = await authProvider.login(
+      email: user.email,
+      password: user.password,
+      dispositivo: 'mobile',
+      rememberSession: false,
+    );
+
+    if (success && mounted) {
+      context.go('/dashboard');
+    } else if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content:
+              Text(authProvider.errorMessage ?? 'Error al iniciar sesión'),
+          backgroundColor: CeasColors.error,
+        ),
+      );
+    }
+  }
+}
+
+/// Modelo interno para usuarios demo
+class _DemoUser {
+  final String name;
+  final String role;
+  final String email;
+  final String password;
+  final IconData icon;
+
+  const _DemoUser({
+    required this.name,
+    required this.role,
+    required this.email,
+    required this.password,
+    required this.icon,
+  });
 }

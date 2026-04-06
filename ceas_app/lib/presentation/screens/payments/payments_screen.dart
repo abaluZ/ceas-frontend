@@ -322,6 +322,11 @@ class _PaymentsScreenState extends State<PaymentsScreen> {
   }
 
   Widget _buildValueAccionCard() {
+    final isFinanciero = context.read<AuthProvider>().user?.hasRole(
+          AppRole.administradorFinanciero,
+        ) ??
+        false;
+
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -348,7 +353,8 @@ class _PaymentsScreenState extends State<PaymentsScreen> {
               color: Colors.white.withOpacity(0.15),
               borderRadius: BorderRadius.circular(14),
             ),
-            child: const Icon(Icons.trending_up_rounded, color: CeasColors.lightGold, size: 26),
+            child: const Icon(Icons.trending_up_rounded,
+                color: CeasColors.lightGold, size: 26),
           ),
           const SizedBox(width: 16),
           Expanded(
@@ -377,11 +383,90 @@ class _PaymentsScreenState extends State<PaymentsScreen> {
               ],
             ),
           ),
-          const Icon(Icons.arrow_forward_ios_rounded,
-              color: Colors.white38, size: 18),
+          if (isFinanciero)
+            IconButton(
+              icon: const Icon(Icons.edit_outlined,
+                  color: Colors.white70, size: 22),
+              onPressed: _showEditAccionValueDialog,
+            )
+          else
+            const Icon(Icons.arrow_forward_ios_rounded,
+                color: Colors.white38, size: 18),
         ],
       ),
     );
+  }
+
+  Future<void> _showEditAccionValueDialog() async {
+    final controller = TextEditingController(
+      text: _accionesValue?.valorAccion.toStringAsFixed(0) ?? '0',
+    );
+    final formKey = GlobalKey<FormState>();
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Actualizar Valor de Acción'),
+        content: Form(
+          key: formKey,
+          child: TextFormField(
+            controller: controller,
+            keyboardType:
+                const TextInputType.numberWithOptions(decimal: true),
+            decoration: const InputDecoration(
+              labelText: 'Nuevo valor (BOB)',
+              prefixIcon: Icon(Icons.attach_money_rounded),
+            ),
+            validator: (v) {
+              if (v == null || v.isEmpty) return 'Ingresa un valor';
+              final n = double.tryParse(v);
+              if (n == null || n <= 0) return 'Valor inválido';
+              return null;
+            },
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: const Text('Cancelar'),
+          ),
+          ElevatedButton(
+            onPressed: () {
+              if (formKey.currentState!.validate()) {
+                Navigator.of(ctx).pop(true);
+              }
+            },
+            child: const Text('Guardar'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed == true && mounted) {
+      final nuevoValor = double.parse(controller.text);
+      try {
+        final updated =
+            await _paymentService.updateAccionesValue(nuevoValor);
+        if (mounted) {
+          setState(() => _accionesValue = updated);
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('Valor de acción actualizado'),
+              backgroundColor: CeasColors.success,
+            ),
+          );
+        }
+      } catch (e) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('Error al actualizar el valor'),
+              backgroundColor: CeasColors.error,
+            ),
+          );
+        }
+      }
+    }
   }
 
   Widget _buildPendingUsersSummary() {
@@ -723,7 +808,6 @@ class _PaymentsScreenState extends State<PaymentsScreen> {
   Widget _buildPaymentCard(PaymentModel payment) {
     final isPaid = payment.estado.toLowerCase() == 'completado' ||
         payment.estado.toLowerCase() == 'pagado';
-    final isPending = payment.estado.toLowerCase() == 'pendiente';
 
     String title = _getPaymentTitle(payment);
 
@@ -868,46 +952,6 @@ class _PaymentsScreenState extends State<PaymentsScreen> {
               ),
             ),
 
-            // Acciones
-            if (isPaid) ...[
-              const SizedBox(height: 8),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: [
-                  TextButton.icon(
-                    onPressed: () {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text(
-                              'Funcionalidad de comprobante próximamente'),
-                        ),
-                      );
-                    },
-                    icon: const Icon(Icons.download_outlined, size: 16),
-                    label: const Text('Comprobante',
-                        style: TextStyle(fontSize: 13)),
-                  ),
-                ],
-              ),
-            ],
-            if (isPending) ...[
-              const SizedBox(height: 12),
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton.icon(
-                  onPressed: () {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content:
-                            Text('Funcionalidad de pago próximamente'),
-                      ),
-                    );
-                  },
-                  icon: const Icon(Icons.payment_rounded, size: 18),
-                  label: const Text('Pagar Ahora'),
-                ),
-              ),
-            ],
           ],
         ),
       ),

@@ -3,7 +3,14 @@ import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/constants/app_roles.dart';
+import '../../../core/di/injection_container.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../data/models/user_model.dart';
+import '../../../data/services/api_service.dart';
+import '../../../data/services/payment_service.dart';
+import '../../../data/services/publication_service.dart';
+import '../../../data/services/service_service.dart';
+import '../../../data/services/user_service.dart';
 import '../../providers/auth_provider.dart';
 import '../../widgets/dynamic_nav_bar.dart';
 
@@ -13,8 +20,115 @@ import '../../widgets/dynamic_nav_bar.dart';
 /// - Verifica token válido al cargar
 /// - Muestra widgets según rol
 /// - Datos sensibles ofuscados
-class DashboardScreen extends StatelessWidget {
+class DashboardScreen extends StatefulWidget {
   const DashboardScreen({super.key});
+
+  @override
+  State<DashboardScreen> createState() => _DashboardScreenState();
+}
+
+class _DashboardScreenState extends State<DashboardScreen> {
+  late final UserService _userService;
+  late final PaymentService _paymentService;
+  late final ServiceService _serviceService;
+  late final PublicationService _publicationService;
+
+  bool _kpisLoaded = false;
+
+  // KPI 1
+  String _kpi1Value = '--';
+  String _kpi1Title = 'Miembros';
+  IconData _kpi1Icon = Icons.people_alt_outlined;
+  Color _kpi1Color = CeasColors.primaryGreen;
+
+  // KPI 2
+  String _kpi2Value = '--';
+  String _kpi2Title = 'Pagos Pendientes';
+  IconData _kpi2Icon = Icons.hourglass_top_outlined;
+  Color _kpi2Color = CeasColors.gold;
+
+  @override
+  void initState() {
+    super.initState();
+    final api = getIt<ApiService>();
+    _userService = UserService(apiService: api);
+    _paymentService = PaymentService(apiService: api);
+    _serviceService = ServiceService(apiService: api);
+    _publicationService = PublicationService(apiService: api);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!_kpisLoaded) {
+      final user = Provider.of<AuthProvider>(context, listen: false).user;
+      if (user != null) {
+        _kpisLoaded = true;
+        _loadKpis(user);
+      }
+    }
+  }
+
+  Future<void> _loadKpis(UserModel user) async {
+    final canReadUsers = user.hasRole(AppRole.superAdministrador);
+    final canReadPayments = user.hasAnyRole([
+      AppRole.superAdministrador,
+      AppRole.administradorFinanciero,
+    ]);
+    final canReadServices = user.hasAnyRole([
+      AppRole.administradorDeportivo,
+      AppRole.administradorHotelSalones,
+      AppRole.administradorComedores,
+    ]);
+
+    if (canReadUsers || canReadPayments) {
+      // Super Admin y Admin Financiero: Miembros + Pagos Pendientes
+      await Future.wait([
+        if (canReadUsers)
+          _userService.getUsers(page: 1, limit: 1).then((r) {
+            final total = (r['pagination'] as Map?)? ['total'] ?? 0;
+            if (mounted) setState(() {
+              _kpi1Value = total.toString();
+              _kpi1Title = 'Miembros';
+              _kpi1Icon = Icons.people_alt_outlined;
+              _kpi1Color = CeasColors.primaryGreen;
+            });
+          }).catchError((_) {}),
+        if (canReadPayments)
+          _paymentService.getAllPayments(page: 1, limit: 1, estado: 'pendiente').then((r) {
+            final total = (r['pagination'] as Map?)?['total'] ?? 0;
+            if (mounted) setState(() {
+              _kpi2Value = total.toString();
+              _kpi2Title = 'Pagos Pendientes';
+              _kpi2Icon = Icons.hourglass_top_outlined;
+              _kpi2Color = CeasColors.gold;
+            });
+          }).catchError((_) {}),
+      ]);
+    } else if (canReadServices) {
+      // Admin Deportivo, Hotel, Comedores: Servicios Activos + Publicaciones
+      await Future.wait([
+        _serviceService.getServices().then((services) {
+          final active = services.where((s) => s.activo).length;
+          if (mounted) setState(() {
+            _kpi1Value = active.toString();
+            _kpi1Title = 'Servicios Activos';
+            _kpi1Icon = Icons.holiday_village_outlined;
+            _kpi1Color = CeasColors.primaryGreen;
+          });
+        }).catchError((_) {}),
+        _publicationService.getPublications(limit: 1).then((r) {
+          final total = (r['pagination'] as Map?)?['total'] ?? 0;
+          if (mounted) setState(() {
+            _kpi2Value = total.toString();
+            _kpi2Title = 'Publicaciones';
+            _kpi2Icon = Icons.feed_outlined;
+            _kpi2Color = CeasColors.gold;
+          });
+        }).catchError((_) {}),
+      ]);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -29,7 +143,10 @@ class DashboardScreen extends StatelessWidget {
 
     return Scaffold(
       body: RefreshIndicator(
-        onRefresh: () async => await authProvider.checkAuthStatus(),
+        onRefresh: () async {
+          await authProvider.checkAuthStatus();
+          await _loadKpis(user);
+        },
         color: CeasColors.primaryGreen,
         child: CustomScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
@@ -183,26 +300,26 @@ class DashboardScreen extends StatelessWidget {
                         children: [
                           Expanded(
                             child: _KpiCard(
-                              title: 'Miembros',
-                              value: '--',
-                              icon: Icons.people_alt_outlined,
-                              color: CeasColors.primaryGreen,
+                              title: _kpi1Title,
+                              value: _kpi1Value,
+                              icon: _kpi1Icon,
+                              color: _kpi1Color,
                               gradient: [
-                                CeasColors.primaryGreen.withOpacity(0.1),
-                                CeasColors.lightGreen.withOpacity(0.05),
+                                _kpi1Color.withOpacity(0.1),
+                                _kpi1Color.withOpacity(0.05),
                               ],
                             ),
                           ),
                           const SizedBox(width: 12),
                           Expanded(
                             child: _KpiCard(
-                              title: 'Pagos del Mes',
-                              value: '--',
-                              icon: Icons.account_balance_wallet_outlined,
-                              color: CeasColors.gold,
+                              title: _kpi2Title,
+                              value: _kpi2Value,
+                              icon: _kpi2Icon,
+                              color: _kpi2Color,
                               gradient: [
-                                CeasColors.gold.withOpacity(0.12),
-                                CeasColors.lightGold.withOpacity(0.05),
+                                _kpi2Color.withOpacity(0.12),
+                                _kpi2Color.withOpacity(0.05),
                               ],
                             ),
                           ),

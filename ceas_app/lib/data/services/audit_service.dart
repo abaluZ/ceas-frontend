@@ -1,4 +1,4 @@
-import '../../../core/errors/app_exceptions.dart';
+//import '../../../core/errors/app_exceptions.dart';
 import '../../../core/utils/logger.dart';
 import '../models/audit_model.dart';
 import 'api_service.dart';
@@ -31,12 +31,11 @@ class AuditService {
 
       final response = await apiService.get(url);
       final List<dynamic> logsData = response.data['logs'] as List<dynamic>;
-      final logs = logsData.map((json) => AuditLogModel.fromJson(json)).toList();
+      final logs = logsData
+          .map((json) => AuditLogModel.fromJson(json))
+          .toList();
 
-      return {
-        'logs': logs,
-        'pagination': response.data['pagination'],
-      };
+      return {'logs': logs, 'pagination': response.data['pagination']};
     } catch (e) {
       AppLogger.e('Error obteniendo logs de auditoría', e);
       rethrow;
@@ -58,13 +57,11 @@ class AuditService {
       final response = await apiService.get(url);
       final List<dynamic> sessionsData =
           response.data['sessions'] as List<dynamic>;
-      final sessions =
-          sessionsData.map((json) => SessionModel.fromJson(json)).toList();
+      final sessions = sessionsData
+          .map((json) => SessionModel.fromJson(json))
+          .toList();
 
-      return {
-        'sessions': sessions,
-        'pagination': response.data['pagination'],
-      };
+      return {'sessions': sessions, 'pagination': response.data['pagination']};
     } catch (e) {
       AppLogger.e('Error obteniendo sesiones', e);
       rethrow;

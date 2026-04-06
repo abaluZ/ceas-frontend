@@ -42,6 +42,18 @@ class AuthProvider with ChangeNotifier {
       // Verificar solo localmente primero (sin llamada al backend)
       final isAuth = await authService.isAuthenticated();
       if (isAuth) {
+        // Verificar si el usuario eligió recordar sesión
+        final shouldRemember = await storageService.getRememberSession();
+        if (!shouldRemember) {
+          // El usuario no marcó "Recordar sesión", limpiar y no restaurar
+          AppLogger.security('Sesión no recordada, limpiando tokens');
+          await authService.logout();
+          _isAuthenticated = false;
+          _isLoading = false;
+          notifyListeners();
+          return;
+        }
+
         // Intentar obtener usuario del backend con timeout
         try {
           final user = await authService.getCurrentUser()

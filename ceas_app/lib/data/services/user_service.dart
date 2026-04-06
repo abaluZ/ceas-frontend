@@ -163,4 +163,23 @@ class UserService {
       rethrow;
     }
   }
+
+  /// Cambia la contraseña del usuario autenticado
+  Future<void> changePassword({
+    required String currentPassword,
+    required String newPassword,
+  }) async {
+    try {
+      await apiService.patch(
+        '/users/me/password',
+        data: {
+          'currentPassword': currentPassword,
+          'newPassword': newPassword,
+        },
+      );
+    } catch (e) {
+      AppLogger.e('Error cambiando contraseña', e);
+      rethrow;
+    }
+  }
 }

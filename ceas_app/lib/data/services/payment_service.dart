@@ -1,5 +1,5 @@
-import '../../../core/constants/api_constants.dart';
-import '../../../core/errors/app_exceptions.dart';
+//import '../../../core/constants/api_constants.dart';
+//import '../../../core/errors/app_exceptions.dart';
 import '../../../core/utils/logger.dart';
 import '../models/payment_model.dart';
 import 'api_service.dart';
@@ -54,7 +54,10 @@ class PaymentService {
     try {
       final response = await apiService.get('/payments/acciones/valor');
       if (response.data == null) {
-        return ValorAccionesModel(valorAccion: 0, fechaUltimaActualizacion: null);
+        return ValorAccionesModel(
+          valorAccion: 0,
+          fechaUltimaActualizacion: null,
+        );
       }
       return ValorAccionesModel.fromJson(response.data);
     } catch (e) {
@@ -92,7 +95,7 @@ class PaymentService {
       final response = await apiService.get(
         '/payments/my/history?page=$page&limit=$limit',
       );
-      
+
       // Manejar respuesta null o vacía
       if (response.data == null) {
         AppLogger.d('Respuesta del backend es null');
@@ -109,7 +112,7 @@ class PaymentService {
 
       final paymentsData = response.data['payments'] as List<dynamic>?;
       final payments = <PaymentModel>[];
-      
+
       if (paymentsData != null && paymentsData.isNotEmpty) {
         for (var item in paymentsData) {
           try {
@@ -124,20 +127,26 @@ class PaymentService {
       }
 
       final pagination = response.data['pagination'] as Map<String, dynamic>?;
-      
+
       return {
         'payments': payments,
-        'pagination': pagination ?? {
-          'page': page,
-          'limit': limit,
-          'total': payments.length,
-          'totalPages': payments.isEmpty ? 0 : 1,
-        },
+        'pagination':
+            pagination ??
+            {
+              'page': page,
+              'limit': limit,
+              'total': payments.length,
+              'totalPages': payments.isEmpty ? 0 : 1,
+            },
       };
     } catch (e, stackTrace) {
       // Manejar cualquier otro error
       final errorMessage = e.toString();
-      AppLogger.e('Error obteniendo historial de pagos: $errorMessage', e, stackTrace);
+      AppLogger.e(
+        'Error obteniendo historial de pagos: $errorMessage',
+        e,
+        stackTrace,
+      );
       // Retornar estructura vacía en lugar de rethrow para evitar crash
       return {
         'payments': <PaymentModel>[],
@@ -240,7 +249,8 @@ class PaymentService {
       if (monto != null) data['monto'] = monto;
       if (metodoPago != null) data['metodo_pago'] = metodoPago;
       if (concepto != null) data['concepto'] = concepto;
-      if (numeroTransaccion != null) data['numero_transaccion'] = numeroTransaccion;
+      if (numeroTransaccion != null)
+        data['numero_transaccion'] = numeroTransaccion;
       if (referenciaPago != null) data['referencia_pago'] = referenciaPago;
       if (fechaPago != null) data['fecha_pago'] = fechaPago.toIso8601String();
       if (estado != null) data['estado'] = estado;
@@ -281,18 +291,25 @@ class PaymentService {
     int limit = 100,
   }) async {
     try {
-      final response = await apiService.get('/payments/acciones?page=$page&limit=$limit');
-      final List<dynamic> accionesData = response.data['acciones'] as List<dynamic>? ?? [];
-      final acciones = accionesData.map((json) => AccionesCampoModel.fromJson(json)).toList();
-      
+      final response = await apiService.get(
+        '/payments/acciones?page=$page&limit=$limit',
+      );
+      final List<dynamic> accionesData =
+          response.data['acciones'] as List<dynamic>? ?? [];
+      final acciones = accionesData
+          .map((json) => AccionesCampoModel.fromJson(json))
+          .toList();
+
       return {
         'acciones': acciones,
-        'pagination': response.data['pagination'] ?? {
-          'page': page,
-          'limit': limit,
-          'total': acciones.length,
-          'totalPages': acciones.isEmpty ? 0 : 1,
-        },
+        'pagination':
+            response.data['pagination'] ??
+            {
+              'page': page,
+              'limit': limit,
+              'total': acciones.length,
+              'totalPages': acciones.isEmpty ? 0 : 1,
+            },
       };
     } catch (e) {
       AppLogger.e('Error obteniendo todas las acciones', e);
@@ -350,12 +367,14 @@ class PaymentService {
 
       return {
         'payments': payments,
-        'pagination': response.data['pagination'] ?? {
-          'page': page,
-          'limit': limit,
-          'total': payments.length,
-          'totalPages': payments.isEmpty ? 0 : 1,
-        },
+        'pagination':
+            response.data['pagination'] ??
+            {
+              'page': page,
+              'limit': limit,
+              'total': payments.length,
+              'totalPages': payments.isEmpty ? 0 : 1,
+            },
       };
     } catch (e) {
       AppLogger.e('Error obteniendo todos los pagos', e);
