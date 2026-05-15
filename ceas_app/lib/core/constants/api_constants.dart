@@ -18,6 +18,12 @@ class ApiConstants {
   static const String loginEndpoint = '/auth/login';
   static const String refreshEndpoint = '/auth/refresh';
   static const String logoutEndpoint = '/auth/logout';
+
+  static const String twoFaStatusEndpoint = '/auth/2fa/status';
+  static const String twoFaSetupEndpoint = '/auth/2fa/setup';
+  static const String twoFaActivarEndpoint = '/auth/2fa/activar';
+  static const String twoFaVerificarEndpoint = '/auth/2fa/verificar';
+  static const String twoFaDeshabilitarEndpoint = '/auth/2fa/deshabilitar';
   
   static const String usersEndpoint = '/users';
   static const String usersMeEndpoint = '/users/me';

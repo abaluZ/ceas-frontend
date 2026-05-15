@@ -56,16 +56,20 @@ class _LoginScreenState extends State<LoginScreen>
     final password = _passwordController.text;
     final authProvider = Provider.of<AuthProvider>(context, listen: false);
 
-    final success = await authProvider.login(
+    final status = await authProvider.login(
       email: email,
       password: password,
       dispositivo: 'mobile',
       rememberSession: _rememberSession,
     );
 
-    if (success && mounted) {
+    if (!mounted) return;
+
+    if (status == LoginStatus.success) {
       context.go('/dashboard');
-    } else if (mounted) {
+    } else if (status == LoginStatus.requires2FA) {
+      context.go('/two-factor');
+    } else {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(authProvider.errorMessage ?? 'Error al iniciar sesión'),
@@ -589,16 +593,20 @@ class _LoginScreenState extends State<LoginScreen>
     setState(() => _rememberSession = false);
 
     final authProvider = Provider.of<AuthProvider>(context, listen: false);
-    final success = await authProvider.login(
+    final status = await authProvider.login(
       email: user.email,
       password: user.password,
       dispositivo: 'mobile',
       rememberSession: false,
     );
 
-    if (success && mounted) {
+    if (!mounted) return;
+
+    if (status == LoginStatus.success) {
       context.go('/dashboard');
-    } else if (mounted) {
+    } else if (status == LoginStatus.requires2FA) {
+      context.go('/two-factor');
+    } else {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content:

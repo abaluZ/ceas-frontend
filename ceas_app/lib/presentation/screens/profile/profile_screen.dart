@@ -726,7 +726,25 @@ class _ProfileScreenState extends State<ProfileScreen> {
               'Permisos diferenciados según el rol asignado'),
           _securityItem(Icons.password_rounded, 'Gestión segura de contraseñas',
               'Cifrado bcrypt · Mínimo 8 caracteres, mayúscula, número y símbolo'),
+          _securityItem(Icons.phonelink_lock_rounded, 'Autenticación en dos pasos (2FA)',
+              'Protección TOTP adicional al iniciar sesión'),
           const SizedBox(height: 16),
+          SizedBox(
+            width: double.infinity,
+            child: OutlinedButton.icon(
+              onPressed: () => context.push('/profile/two-factor-setup'),
+              icon: const Icon(Icons.security_rounded),
+              label: const Text('Configurar 2FA'),
+              style: OutlinedButton.styleFrom(
+                foregroundColor: CeasColors.primaryGreen,
+                side: BorderSide(color: CeasColors.primaryGreen.withOpacity(0.5)),
+                padding: const EdgeInsets.symmetric(vertical: 14),
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12)),
+              ),
+            ),
+          ),
+          const SizedBox(height: 10),
           SizedBox(
             width: double.infinity,
             child: OutlinedButton.icon(

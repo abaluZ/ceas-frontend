@@ -9,7 +9,7 @@ import 'package:logger/logger.dart';
 class AppLogger {
   static final Logger _logger = Logger(
     printer: PrettyPrinter(
-      methodCount: 2,
+      methodCount: 0,        // capturar stack trace en cada log es muy caro en debug
       errorMethodCount: 8,
       lineLength: 120,
       colors: true,

@@ -65,7 +65,7 @@ class ServiceService {
           'activo': activo,
         },
       );
-      return ServiceModel.fromJson(response.data);
+      return ServiceModel.fromJson(response.data['service'] as Map<String, dynamic>);
     } catch (e) {
       AppLogger.e('Error creando servicio', e);
       rethrow;
@@ -96,7 +96,7 @@ class ServiceService {
       if (activo != null) data['activo'] = activo;
 
       final response = await apiService.patch('/services/$id', data: data);
-      return ServiceModel.fromJson(response.data);
+      return ServiceModel.fromJson(response.data['service'] as Map<String, dynamic>);
     } catch (e) {
       AppLogger.e('Error actualizando servicio', e);
       rethrow;

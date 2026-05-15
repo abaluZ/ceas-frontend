@@ -44,6 +44,9 @@ dependencies:
   # Variables de entorno
   flutter_dotenv: ^5.1.0
 
+  # TOTP / 2FA
+  otp: ^3.1.3
+
   # Detección de root/jailbreak (opcional, para Fase 6)
   # root_jailbreak: ^1.0.0
 

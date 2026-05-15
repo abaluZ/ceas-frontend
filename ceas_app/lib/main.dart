@@ -6,6 +6,7 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 
 import 'core/di/injection_container.dart';
 import 'core/theme/app_theme.dart';
+import 'data/services/storage_service.dart';
 import 'presentation/providers/auth_provider.dart';
 import 'presentation/routes/app_router.dart';
 
@@ -33,6 +34,14 @@ void main() async {
 
   // Configurar inyección de dependencias
   await setupDependencies();
+
+  // Pre-calentar flutter_secure_storage antes del primer frame.
+  // En Android, EncryptedSharedPreferences.create() corre en el hilo principal
+  // la primera vez que se usa, bloqueando el render por decenas de segundos si
+  // se deja para el primer acceso dentro de la UI.
+  try {
+    await getIt<StorageService>().getAccessToken();
+  } catch (_) {}
 
   runApp(const MyApp());
 }
