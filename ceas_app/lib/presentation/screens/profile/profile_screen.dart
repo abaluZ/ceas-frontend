@@ -11,6 +11,7 @@ import '../../../data/models/user_model.dart';
 import '../../../data/services/api_service.dart';
 import '../../../data/services/user_service.dart';
 import '../../providers/auth_provider.dart';
+import '../../widgets/dynamic_nav_bar.dart';
 
 /// Pantalla de perfil - CEAS
 ///
@@ -138,6 +139,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 )
               : null,
         ),
+        bottomNavigationBar: const DynamicNavBar(currentRoute: '/profile'),
         body: isSuperAdmin
             ? TabBarView(
                 children: [
@@ -262,6 +264,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
           const SizedBox(height: 14),
           Text(
             profile.nombreCompleto,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            textAlign: TextAlign.center,
             style: const TextStyle(
               fontSize: 22,
               fontWeight: FontWeight.w700,
@@ -789,12 +794,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   const Icon(Icons.check_circle_rounded,
                       size: 14, color: CeasColors.success),
                   const SizedBox(width: 4),
-                  Text(title,
-                      style: const TextStyle(
-                          fontSize: 14, fontWeight: FontWeight.w600)),
+                  Flexible(
+                    child: Text(title,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                            fontSize: 14, fontWeight: FontWeight.w600)),
+                  ),
                 ]),
                 const SizedBox(height: 2),
                 Text(subtitle,
+                    overflow: TextOverflow.visible,
                     style: const TextStyle(
                         fontSize: 12, color: CeasColors.subtleText)),
               ],
@@ -1089,7 +1098,7 @@ class _AdminUsersTabState extends State<_AdminUsersTab> {
       final usersResult = results[0] as Map<String, dynamic>;
       final roles = results[1] as List<RoleModel>;
 
-      setState(() {
+      if (mounted) setState(() {
         _users = usersResult['users'] as List<UserModel>;
         _totalPages = usersResult['pagination']['totalPages'] as int? ?? 1;
         _allRoles = roles;
@@ -1097,7 +1106,7 @@ class _AdminUsersTabState extends State<_AdminUsersTab> {
       });
     } catch (e) {
       AppLogger.e('Error cargando usuarios', e);
-      setState(() {
+      if (mounted) setState(() {
         _error = 'Error al cargar los usuarios';
         _isLoading = false;
       });

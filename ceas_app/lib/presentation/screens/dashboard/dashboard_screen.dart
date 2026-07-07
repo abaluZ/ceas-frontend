@@ -246,6 +246,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                   children: [
                                     Text(
                                       '¡Hola, ${user.nombre}!',
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
                                       style: const TextStyle(
                                         color: Colors.white,
                                         fontSize: 22,
@@ -344,7 +346,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   crossAxisCount: 2,
                   crossAxisSpacing: 14,
                   mainAxisSpacing: 14,
-                  childAspectRatio: 1.35,
+                  childAspectRatio: 1.15,
                 ),
                 delegate: SliverChildListDelegate([
                   _QuickAccessCard(
@@ -397,7 +399,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
           ],
         ),
       ),
-      bottomNavigationBar: DynamicNavBar(currentIndex: 0),
+      bottomNavigationBar: const DynamicNavBar(currentRoute: '/dashboard'),
     );
   }
 
@@ -545,7 +547,7 @@ class _QuickAccessCard extends StatelessWidget {
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisAlignment: MainAxisAlignment.center,
+            mainAxisAlignment: MainAxisAlignment.start,
             children: [
               Container(
                 width: 44,
@@ -560,7 +562,7 @@ class _QuickAccessCard extends StatelessWidget {
                   size: 24,
                 ),
               ),
-              const Spacer(),
+              const SizedBox(height: 12),
               Text(
                 title,
                 style: TextStyle(
@@ -572,6 +574,8 @@ class _QuickAccessCard extends StatelessWidget {
               const SizedBox(height: 2),
               Text(
                 subtitle,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   fontSize: 12,
                   color: enabled ? CeasColors.subtleText : Colors.grey.shade400,

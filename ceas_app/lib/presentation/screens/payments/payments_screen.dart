@@ -9,6 +9,7 @@ import '../../../data/services/api_service.dart';
 import '../../../data/models/payment_model.dart';
 import '../../../core/utils/logger.dart';
 import '../../providers/auth_provider.dart';
+import '../../widgets/dynamic_nav_bar.dart';
 import '../../../core/constants/app_roles.dart';
 
 /// Pantalla de pagos - CEAS
@@ -178,6 +179,7 @@ class _PaymentsScreenState extends State<PaymentsScreen> {
                     ),
                   ),
                 ),
+      bottomNavigationBar: const DynamicNavBar(currentRoute: '/payments'),
     );
   }
 
@@ -528,6 +530,8 @@ class _PaymentsScreenState extends State<PaymentsScreen> {
                     ),
                   ),
                   title: Text(e.key,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
                           fontSize: 14, fontWeight: FontWeight.w500)),
                   trailing: Text(

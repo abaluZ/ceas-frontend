@@ -9,11 +9,11 @@ import '../providers/auth_provider.dart';
 ///
 /// ⚠️ SEGURIDAD: Solo muestra opciones permitidas según RBAC
 class DynamicNavBar extends StatelessWidget {
-  final int currentIndex;
+  final String currentRoute;
 
   const DynamicNavBar({
     super.key,
-    required this.currentIndex,
+    required this.currentRoute,
   });
 
   @override
@@ -24,6 +24,7 @@ class DynamicNavBar extends StatelessWidget {
     if (user == null) return const SizedBox.shrink();
 
     final items = <BottomNavigationBarItem>[];
+    final routes = <String>[];
 
     // Dashboard (siempre visible)
     items.add(
@@ -33,6 +34,7 @@ class DynamicNavBar extends StatelessWidget {
         label: 'Inicio',
       ),
     );
+    routes.add('/dashboard');
 
     // Pagos (si tiene permiso)
     if (user.hasAnyRole([
@@ -47,6 +49,7 @@ class DynamicNavBar extends StatelessWidget {
           label: 'Pagos',
         ),
       );
+      routes.add('/payments');
     }
 
     // Servicios (siempre visible)
@@ -57,6 +60,7 @@ class DynamicNavBar extends StatelessWidget {
         label: 'Servicios',
       ),
     );
+    routes.add('/services');
 
     // Publicaciones (siempre visible)
     items.add(
@@ -66,6 +70,7 @@ class DynamicNavBar extends StatelessWidget {
         label: 'Noticias',
       ),
     );
+    routes.add('/publications');
 
     // Perfil (siempre visible)
     items.add(
@@ -75,6 +80,9 @@ class DynamicNavBar extends StatelessWidget {
         label: 'Perfil',
       ),
     );
+    routes.add('/profile');
+
+    final currentIndex = routes.indexOf(currentRoute).clamp(0, items.length - 1);
 
     return Container(
       decoration: BoxDecoration(
@@ -87,33 +95,11 @@ class DynamicNavBar extends StatelessWidget {
         ],
       ),
       child: BottomNavigationBar(
-        currentIndex: currentIndex.clamp(0, items.length - 1),
+        currentIndex: currentIndex,
         items: items,
         onTap: (index) {
-          switch (index) {
-            case 0:
-              context.go('/dashboard');
-              break;
-            case 1:
-              if (user.hasAnyRole([
-                AppRole.superAdministrador,
-                AppRole.administradorFinanciero,
-                AppRole.usuarioGeneral,
-              ])) {
-                context.go('/payments');
-              } else {
-                context.go('/services');
-              }
-              break;
-            case 2:
-              context.go('/services');
-              break;
-            case 3:
-              context.go('/publications');
-              break;
-            case 4:
-              context.go('/profile');
-              break;
+          if (index < routes.length) {
+            context.go(routes[index]);
           }
         },
       ),

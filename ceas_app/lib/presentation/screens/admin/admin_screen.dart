@@ -357,7 +357,7 @@ class _AdminScreenState extends State<AdminScreen>
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Text(_errorUsers!),
+                          Text(_errorUsers!, textAlign: TextAlign.center, overflow: TextOverflow.visible),
                           const SizedBox(height: 16),
                           ElevatedButton(
                             onPressed: _loadUsers,
@@ -599,6 +599,7 @@ class _AdminScreenState extends State<AdminScreen>
             children: [
               Expanded(
                 child: DropdownButtonFormField<String>(
+                  isExpanded: true,
                   decoration: const InputDecoration(
                     labelText: 'Acción',
                     border: OutlineInputBorder(),
@@ -622,6 +623,7 @@ class _AdminScreenState extends State<AdminScreen>
               const SizedBox(width: 16),
               Expanded(
                 child: DropdownButtonFormField<String>(
+                  isExpanded: true,
                   decoration: const InputDecoration(
                     labelText: 'Entidad',
                     border: OutlineInputBorder(),
@@ -2797,9 +2799,12 @@ class _AdminScreenState extends State<AdminScreen>
                       fontSize: 18,
                       fontWeight: FontWeight.bold,
                     ),
+                    overflow: TextOverflow.ellipsis,
+                    maxLines: 2,
                   ),
                   const SizedBox(height: 16),
                   DropdownButtonFormField<String>(
+                    isExpanded: true,
                     decoration: const InputDecoration(
                       labelText: 'Seleccionar Usuario',
                       border: OutlineInputBorder(),
@@ -2808,7 +2813,10 @@ class _AdminScreenState extends State<AdminScreen>
                     items: _users.map((user) {
                       return DropdownMenuItem(
                         value: user.id,
-                        child: Text('${user.nombreCompleto} (${user.email})'),
+                        child: Text(
+                          '${user.nombreCompleto} (${user.email})',
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       );
                     }).toList(),
                     onChanged: (value) {

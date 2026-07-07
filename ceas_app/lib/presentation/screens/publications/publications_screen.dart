@@ -10,6 +10,7 @@ import '../../../data/services/api_service.dart';
 import '../../../data/models/publication_model.dart';
 import '../../../core/utils/logger.dart';
 import '../../providers/auth_provider.dart';
+import '../../widgets/dynamic_nav_bar.dart';
 
 class PublicationsScreen extends StatefulWidget {
   const PublicationsScreen({super.key});
@@ -136,6 +137,7 @@ class _PublicationsScreenState extends State<PublicationsScreen>
               child: const Icon(Icons.add, color: Colors.white),
             )
           : null,
+      bottomNavigationBar: const DynamicNavBar(currentRoute: '/publications'),
       body: _isLoading
           ? const Center(child: CircularProgressIndicator())
           : _error != null
@@ -232,16 +234,7 @@ class _PublicationsScreenState extends State<PublicationsScreen>
               child: Image.network(
                 publication.imagenUrl!,
                 height: 180, width: double.infinity, fit: BoxFit.cover,
-                errorBuilder: (_, __, ___) => Container(
-                  height: 120,
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(colors: [
-                      CeasColors.primaryGreen.withOpacity(0.1), CeasColors.paleGreen,
-                    ]),
-                    borderRadius: const BorderRadius.vertical(top: Radius.circular(18)),
-                  ),
-                  child: const Center(child: Icon(Icons.image_outlined, size: 40, color: CeasColors.primaryGreen)),
-                ),
+                errorBuilder: (_, __, ___) => const SizedBox.shrink(),
               ),
             ),
           ),
@@ -264,6 +257,8 @@ class _PublicationsScreenState extends State<PublicationsScreen>
               ]),
               const SizedBox(height: 12),
               Text(publication.titulo,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
                   style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: CeasColors.darkText, height: 1.3)),
               const SizedBox(height: 8),
               Text(
@@ -479,6 +474,7 @@ class _PublicationsScreenState extends State<PublicationsScreen>
                   ]),
                   const SizedBox(height: 20),
                   Text(publication.titulo,
+                      overflow: TextOverflow.visible,
                       style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w800, color: CeasColors.darkText, height: 1.2)),
                   const SizedBox(height: 12),
                   Row(children: [

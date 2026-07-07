@@ -9,6 +9,7 @@ import '../../../data/services/api_service.dart';
 import '../../../data/models/service_model.dart';
 import '../../../core/utils/logger.dart';
 import '../../providers/auth_provider.dart';
+import '../../widgets/dynamic_nav_bar.dart';
 
 class ServicesScreen extends StatefulWidget {
   const ServicesScreen({super.key});
@@ -129,6 +130,7 @@ class _ServicesScreenState extends State<ServicesScreen>
               child: const Icon(Icons.add, color: Colors.white),
             )
           : null,
+      bottomNavigationBar: const DynamicNavBar(currentRoute: '/services'),
       body: _isLoading
           ? const Center(child: CircularProgressIndicator())
           : _error != null
@@ -234,6 +236,8 @@ class _ServicesScreenState extends State<ServicesScreen>
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(service.nombre,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
                     style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700,
                         color: isAvailable ? CeasColors.darkText : Colors.grey)),
                 if (service.descripcion != null && service.descripcion!.isNotEmpty)
